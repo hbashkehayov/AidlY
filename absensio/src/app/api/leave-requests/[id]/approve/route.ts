@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server-typed'
 import { getUser } from '@/lib/auth/auth-utils'
+import { sendEmail, emailTemplates } from '@/lib/email/resend'
+import { calculateWorkingDays } from '@/lib/utils/working-days'
 
 export async function POST(
   request: NextRequest,
@@ -31,6 +33,14 @@ export async function POST(
     if (leaveRequest.status !== 'pending') {
       return NextResponse.json(
         { error: 'Only pending requests can be approved' },
+        { status: 400 }
+      )
+    }
+
+    // Sick leaves are auto-approved and shouldn't go through manual approval
+    if (leaveRequest.type === 'sick') {
+      return NextResponse.json(
+        { error: 'Sick leaves are automatically approved and do not require manual approval' },
         { status: 400 }
       )
     }
@@ -79,11 +89,11 @@ export async function POST(
       }
     }
 
-    // Calculate days and update leave balance for paid leave
+    // Calculate working days and update leave balance for paid leave
     if (leaveRequest.type === 'paid') {
       const startDate = new Date(leaveRequest.start_date)
       const endDate = new Date(leaveRequest.end_date)
-      const requestedDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
+      const requestedDays = calculateWorkingDays(startDate, endDate)
 
       // Double-check available days
       const profile = leaveRequest.profiles
@@ -107,7 +117,8 @@ export async function POST(
         .eq('id', leaveRequest.user_id)
 
       if (balanceError) {
-        return NextResponse.json({ error: balanceError.message }, { status: 500 })
+        console.error('Error updating leave balance:', balanceError)
+        return NextResponse.json({ error: 'Failed to update leave balance: ' + balanceError.message }, { status: 500 })
       }
     }
 
@@ -129,6 +140,45 @@ export async function POST(
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    // Send email notification to employee
+    try {
+      if (data && data.profiles) {
+        // Get the latest profile data to get remaining days
+        const { data: updatedProfile } = await supabase
+          .from('profiles')
+          .select('annual_leave_days, used_leave_days')
+          .eq('id', data.user_id)
+          .single()
+
+        const startDate = new Date(data.start_date)
+        const endDate = new Date(data.end_date)
+        const days = calculateWorkingDays(startDate, endDate)
+        
+        let remainingDays = undefined
+        if (data.type === 'paid' && updatedProfile) {
+          remainingDays = (updatedProfile as any).annual_leave_days - (updatedProfile as any).used_leave_days
+        }
+
+        const emailData = emailTemplates.leaveApproved({
+          employeeName: (data.profiles as any).full_name || (data.profiles as any).email || 'Employee',
+          approverName: (data.approver as any)?.full_name || user.email || 'Approver',
+          type: data.type as 'paid' | 'unpaid' | 'sick',
+          startDate: data.start_date,
+          endDate: data.end_date,
+          days,
+          remainingDays
+        })
+
+        await sendEmail({
+          to: (data.profiles as any).email,
+          ...emailData
+        })
+      }
+    } catch (emailError) {
+      // Log email error but don't fail the approval
+      console.error('Error sending approval notification email:', emailError)
     }
 
     return NextResponse.json({ 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server-typed'
 import { getUser } from '@/lib/auth/auth-utils'
+import { calculateWorkingDays } from '@/lib/utils/working-days'
 
 export async function GET(
   request: NextRequest,
@@ -99,7 +100,7 @@ export async function PUT(
       if (status === 'approved' && currentRequest.type === 'paid') {
         const startDate = new Date(currentRequest.start_date)
         const endDate = new Date(currentRequest.end_date)
-        const requestedDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
+        const requestedDays = calculateWorkingDays(startDate, endDate)
 
         const { error: balanceError } = await supabase
           .from('profiles')

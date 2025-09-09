@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     const startDate = searchParams.get('start_date')
     const endDate = searchParams.get('end_date')
     const includeUser = searchParams.get('include_user') === 'true'
+    // Always show non-archived sick notes only
     
     // Check permissions
     const { data: userProfile } = await supabase
@@ -33,10 +34,14 @@ export async function GET(request: NextRequest) {
         start_date,
         end_date,
         created_at,
-        updated_at
+        updated_at,
+        metadata
         ${includeUser ? ', profiles!sick_notes_user_id_fkey(full_name, email, team_id)' : ''}
       `)
       .order('created_at', { ascending: false })
+
+    // Get all notes first, then filter in JavaScript for reliability
+    // The Supabase JSON filtering might be causing issues
 
     // Apply role-based filtering
     if (userProfile?.role === 'employee') {
@@ -50,7 +55,7 @@ export async function GET(request: NextRequest) {
           .select('id')
           .eq('team_id', userProfile.team_id)
         
-        const memberIds = teamMembers?.map(m => m.id) || []
+        const memberIds = teamMembers?.map((m: any) => m.id) || []
         if (memberIds.length > 0) {
           query = query.in('user_id', memberIds)
         } else {
@@ -85,10 +90,16 @@ export async function GET(request: NextRequest) {
     const { data, error } = await query
 
     if (error) {
+      console.log('Query error:', error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    return NextResponse.json({ data })
+    // Filter out archived sick notes
+    let filteredData = data || []
+    filteredData = filteredData.filter((note: any) => note.metadata?.archived !== 'true')
+    console.log('Filtered sick notes (non-archived only):', filteredData.length, 'notes')
+
+    return NextResponse.json({ data: filteredData })
   } catch (error) {
     console.error('Error fetching sick notes:', error)
     return NextResponse.json(

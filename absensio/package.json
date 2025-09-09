@@ -10,15 +10,20 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:ci": "jest --ci --coverage --watchAll=false"
+    "test:ci": "jest --ci --coverage --watchAll=false",
+    "seed:admin": "node scripts/seed-admin.js",
+    "seed:help": "echo 'Available seeders:\n  npm run seed:admin - Create admin user (admin@absensio.com)'"
   },
   "dependencies": {
+    "@radix-ui/react-checkbox": "^1.3.3",
     "@react-pdf/renderer": "^4.3.0",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.57.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
     "dotenv": "^17.2.2",
+    "exceljs": "^4.4.0",
     "lucide-react": "^0.542.0",
     "next": "15.5.2",
     "react": "19.1.0",

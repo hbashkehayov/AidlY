@@ -42,10 +42,7 @@ export async function GET(
 
     const { data: targetUser, error } = await supabase
       .from('profiles')
-      .select(`
-        id, full_name, email, role, team_id, annual_leave_days, used_leave_days, created_at, updated_at,
-        team:teams!profiles_team_id_fkey(id, name, team_leader:profiles!teams_team_leader_id_fkey(full_name))
-      `)
+      .select('id, full_name, email, role, team_id, annual_leave_days, used_leave_days, created_at, updated_at')
       .eq('id', params.id as any)
       .single()
 
@@ -65,6 +62,18 @@ export async function GET(
           { status: 403 }
         )
       }
+    }
+
+    // Add team information
+    let team = null
+    if (targetUser.team_id) {
+      const { data: teamData } = await supabase
+        .from('teams')
+        .select('id, name, description, team_leader_id')
+        .eq('id', targetUser.team_id as any)
+        .single()
+      
+      team = teamData
     }
 
     // Add leave statistics
@@ -87,6 +96,7 @@ export async function GET(
 
     const userWithStats = {
       ...targetUser,
+      team,
       stats: {
         available_leave_days: targetUser.annual_leave_days as any - targetUser.used_leave_days as any,
         leave_balance_percentage: Math.round(((targetUser.annual_leave_days as any - targetUser.used_leave_days as any) / targetUser.annual_leave_days as any) * 100),
@@ -262,18 +272,30 @@ export async function PUT(
       .from('profiles')
       .update(updateData)
       .eq('id', params.id as any)
-      .select(`
-        id, full_name, email, role, team_id, annual_leave_days, used_leave_days, created_at, updated_at,
-        team:teams!profiles_team_id_fkey(id, name, team_leader:profiles!teams_team_leader_id_fkey(full_name))
-      `)
+      .select('id, full_name, email, role, team_id, annual_leave_days, used_leave_days, created_at, updated_at')
       .single()
 
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
+    // Add team information to updated user
+    let updatedTeam = null
+    if (updatedUser.team_id) {
+      const { data: teamData } = await supabase
+        .from('teams')
+        .select('id, name, description, team_leader_id')
+        .eq('id', updatedUser.team_id as any)
+        .single()
+      
+      updatedTeam = teamData
+    }
+
     return NextResponse.json({ 
-      data: updatedUser,
+      data: {
+        ...updatedUser,
+        team: updatedTeam
+      },
       message: 'User updated successfully'
     })
   } catch (error) {

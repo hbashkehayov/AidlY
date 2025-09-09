@@ -196,7 +196,7 @@ export async function DELETE(
       .from('sick_notes')
       .select(`
         *,
-        profiles!sick_notes_user_id_fkey(team_id)
+        profiles!sick_notes_user_id_fkey(team_id, full_name, email)
       `)
       .eq('id', id)
       .single()
@@ -205,44 +205,49 @@ export async function DELETE(
       return NextResponse.json({ error: 'Sick note not found' }, { status: 404 })
     }
 
-    // Check permissions
+    // Check permissions - Only admins and accountants can archive
     const { data: userProfile } = await supabase
       .from('profiles')
       .select('role, team_id')
       .eq('id', user.id)
       .single()
 
-    const canDelete = 
-      existingSickNote.user_id === user.id || // Own sick note
-      userProfile?.role === 'admin' || // Admin can delete all
-      (userProfile?.role === 'team_leader' && userProfile.team_id === existingSickNote.profiles?.team_id) // Team leader can delete team's
+    const canArchive = 
+      userProfile?.role === 'admin' || // Only admin can archive
+      userProfile?.role === 'accountant' // Only accountant can archive
 
-    if (!canDelete) {
+    if (!canArchive) {
       return NextResponse.json(
-        { error: 'Insufficient permissions to delete this sick note' },
+        { error: 'Only administrators and accountants can archive sick notes' },
         { status: 403 }
       )
     }
 
-    // Delete from database
-    const { error } = await supabase
-      .from('sick_notes')
-      .delete()
-      .eq('id', id)
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+    // Archive the sick note by updating metadata instead of deleting
+    const currentMetadata = existingSickNote.metadata || {}
+    const updatedMetadata = {
+      ...currentMetadata,
+      archived: 'true',
+      archived_at: new Date().toISOString(),
+      archived_by: user.id
     }
 
-    // TODO: In a complete implementation, you might want to also delete the file from Supabase Storage
-    // const fileName = existingSickNote.file_url.split('/').pop()
-    // await supabase.storage.from('sick-notes').remove([fileName])
+    const { error: archiveError } = await supabase
+      .from('sick_notes')
+      .update({
+        metadata: updatedMetadata
+      })
+      .eq('id', id)
+
+    if (archiveError) {
+      return NextResponse.json({ error: archiveError.message }, { status: 500 })
+    }
 
     return NextResponse.json({ 
-      message: 'Sick note deleted successfully' 
+      message: 'Sick note archived successfully' 
     })
   } catch (error) {
-    console.error('Error deleting sick note:', error)
+    console.error('Error archiving sick note:', error)
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

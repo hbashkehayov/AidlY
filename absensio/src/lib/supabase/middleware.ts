@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   // Protected routes
-  const protectedPaths = ['/dashboard', '/admin', '/profile']
+  const protectedPaths = ['/dashboard', '/admin', '/profile', '/leave-request', '/my-requests', '/calendar', '/sick-notes', '/team-requests', '/reports']
   const authPaths = ['/login', '/signup', '/auth']
   
   const path = request.nextUrl.pathname
@@ -46,7 +46,15 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (isAuthPath && user) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    // Get user profile to determine redirect
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+    
+    const redirectPath = (profile as any)?.role === 'admin' ? '/admin-dashboard' : '/dashboard'
+    return NextResponse.redirect(new URL(redirectPath, request.url))
   }
 
   return response

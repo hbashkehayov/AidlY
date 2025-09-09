@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getUser } from '@/lib/auth/auth-utils'
 import { createClient } from '@/lib/supabase/server-typed'
 import { generatePDFBlob } from '@/lib/pdf/generate-report'
+import ExcelJS from 'exceljs'
+import { formatBulgarianDate } from '@/lib/utils/working-days'
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,7 +16,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { userId, startDate, endDate } = await request.json()
+    const { userId, startDate, endDate, format = 'pdf' } = await request.json()
     
     // Check permissions
     if (user.role as any !== 'admin' && user.role as any !== 'manager' && userId !== user.id as any) {
@@ -99,18 +101,126 @@ export async function POST(request: NextRequest) {
       summary
     }
 
-    // Generate PDF
-    const pdfBlob = await generatePDFBlob(reportData)
-    
-    // Convert blob to base64 for transmission
-    const buffer = await pdfBlob.arrayBuffer()
-    const base64 = Buffer.from(buffer).toString('base64')
+    if (format === 'excel') {
+      // Generate Excel report
+      const workbook = new ExcelJS.Workbook()
+      workbook.creator = 'Absensio Leave Management System'
+      workbook.created = new Date()
 
-    return NextResponse.json({
-      success: true,
-      pdf: base64,
-      reportData
-    })
+      const worksheet = workbook.addWorksheet('Посещаемост', {
+        headerFooter: { firstHeader: 'Absensio - Справка за посещаемост' }
+      })
+
+      // Title
+      worksheet.mergeCells('A1:F2')
+      const titleCell = worksheet.getCell('A1')
+      titleCell.value = `Справка за посещаемост - ${reportData.employeeName}`
+      titleCell.font = { bold: true, size: 16, color: { argb: '366092' } }
+      titleCell.alignment = { horizontal: 'center', vertical: 'middle' }
+
+      // Period
+      worksheet.getCell('A3').value = `Период: ${reportData.period}`
+      worksheet.getCell('A3').font = { bold: true, size: 12 }
+
+      // Headers
+      worksheet.getRow(5).values = [
+        'Дата',
+        'Влизане',
+        'Излизане',
+        'Статус',
+        'Работни часове'
+      ]
+
+      const headerRow = worksheet.getRow(5)
+      headerRow.font = { bold: true, color: { argb: 'FFFFFF' } }
+      headerRow.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: '366092' }
+      }
+
+      worksheet.columns = [
+        { key: 'date', width: 15 },
+        { key: 'checkIn', width: 12 },
+        { key: 'checkOut', width: 12 },
+        { key: 'status', width: 15 },
+        { key: 'hours', width: 15 }
+      ]
+
+      const statusMapping: Record<string, string> = {
+        'present': 'Присъстващ',
+        'absent': 'Отсъстващ',
+        'late': 'Закъснение',
+        'leave': 'В отпуск'
+      }
+
+      attendanceData.forEach(record => {
+        worksheet.addRow({
+          date: record.date,
+          checkIn: record.checkIn,
+          checkOut: record.checkOut,
+          status: statusMapping[record.status] || record.status,
+          hours: record.hours
+        })
+      })
+
+      // Summary section
+      const summaryStartRow = attendanceData.length + 7
+      worksheet.getCell(`A${summaryStartRow}`).value = 'ОБОБЩЕНИЕ'
+      worksheet.getCell(`A${summaryStartRow}`).font = { bold: true, size: 14, color: { argb: '366092' } }
+      worksheet.mergeCells(`A${summaryStartRow}:D${summaryStartRow}`)
+
+      const summaryData = [
+        ['Общо дни:', summary.totalDays],
+        ['Присъстващи дни:', summary.presentDays],
+        ['Отсъстващи дни:', summary.absentDays],
+        ['Дни със закъснение:', summary.lateDays],
+        ['Дни в отпуск:', summary.leaveDays]
+      ]
+
+      summaryData.forEach((row, index) => {
+        const rowNum = summaryStartRow + index + 1
+        worksheet.getCell(`A${rowNum}`).value = row[0]
+        worksheet.getCell(`B${rowNum}`).value = row[1]
+        worksheet.getCell(`A${rowNum}`).font = { bold: true }
+      })
+
+      // Add borders to data rows
+      worksheet.eachRow((row, rowNumber) => {
+        if (rowNumber >= 5 && rowNumber < summaryStartRow) {
+          row.alignment = { horizontal: 'left', vertical: 'middle' }
+          row.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          }
+        }
+      })
+
+      const buffer = await workbook.xlsx.writeBuffer()
+      const base64 = Buffer.from(buffer).toString('base64')
+
+      return NextResponse.json({
+        success: true,
+        excel: base64,
+        reportData,
+        fileName: `absensio-poseshchaemost-${profile.first_name}-${profile.last_name}-${startDate}-${endDate}.xlsx`
+      })
+    } else {
+      // Generate PDF
+      const pdfBlob = await generatePDFBlob(reportData)
+      
+      // Convert blob to base64 for transmission
+      const buffer = await pdfBlob.arrayBuffer()
+      const base64 = Buffer.from(buffer).toString('base64')
+
+      return NextResponse.json({
+        success: true,
+        pdf: base64,
+        reportData
+      })
+    }
 
   } catch (error) {
     console.error('Error generating report:', error)

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Navigation } from './navigation'
 
 interface DashboardLayoutProps {
   children: React.ReactNode
@@ -75,7 +74,6 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navigation />
       <main className="lg:pl-0">
         {children}
       </main>

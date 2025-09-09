@@ -33,15 +33,9 @@ export async function GET(request: NextRequest) {
     const includeStats = searchParams.get('include_stats') === 'true'
     const search = searchParams.get('search')
 
-    let selectQuery = 'id, full_name, email, role, team_id, annual_leave_days, used_leave_days, created_at, updated_at'
-    
-    if (includeTeam) {
-      selectQuery += ', team:teams!profiles_team_id_fkey(id, name, team_leader:profiles!teams_team_leader_id_fkey(full_name))'
-    }
-
     let query = supabase
       .from('profiles')
-      .select(selectQuery)
+      .select('id, full_name, email, role, team_id, annual_leave_days, used_leave_days, created_at, updated_at')
       .order('full_name')
 
     // Apply role-based filtering for non-admins
@@ -80,10 +74,24 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
+    // Add team information if requested
+    let usersWithTeams = users
+    if (includeTeam && users) {
+      // Get all teams
+      const { data: teams } = await supabase
+        .from('teams')
+        .select('id, name, description, team_leader_id')
+
+      usersWithTeams = users.map((user: any) => ({
+        ...user,
+        team: user.team_id ? teams?.find((team: any) => team.id === user.team_id) : null
+      }))
+    }
+
     // Add user statistics if requested
-    if (includeStats && users) {
+    if (includeStats && usersWithTeams) {
       const usersWithStats = await Promise.all(
-        users.map(async (userRecord: any) => {
+        usersWithTeams.map(async (userRecord: any) => {
           // Get leave requests count
           const { count: totalRequests } = await supabase
             .from('leave_requests')
@@ -118,7 +126,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ data: usersWithStats })
     }
 
-    return NextResponse.json({ data: users })
+    return NextResponse.json({ data: usersWithTeams })
   } catch (error) {
     console.error('Error fetching users:', error)
     return NextResponse.json(

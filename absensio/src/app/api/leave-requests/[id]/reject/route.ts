@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server-typed'
 import { getUser } from '@/lib/auth/auth-utils'
+import { sendEmail, emailTemplates } from '@/lib/email/resend'
+import { calculateWorkingDays } from '@/lib/utils/working-days'
 
 export async function POST(
   request: NextRequest,
@@ -45,6 +47,14 @@ export async function POST(
       )
     }
 
+    // Sick leaves are auto-approved and shouldn't go through manual rejection
+    if (leaveRequest.type === 'sick') {
+      return NextResponse.json(
+        { error: 'Sick leaves are automatically approved and cannot be rejected' },
+        { status: 400 }
+      )
+    }
+
     // Check permissions
     const { data: userProfile } = await supabase
       .from('profiles')
@@ -82,6 +92,33 @@ export async function POST(
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    // Send email notification to employee
+    try {
+      if (data && data.profiles) {
+        const startDate = new Date(data.start_date)
+        const endDate = new Date(data.end_date)
+        const days = calculateWorkingDays(startDate, endDate)
+
+        const emailData = emailTemplates.leaveRejected({
+          employeeName: (data.profiles as any).full_name || (data.profiles as any).email || 'Employee',
+          approverName: (data.approver as any)?.full_name || user.email || 'Approver',
+          type: data.type as 'paid' | 'unpaid' | 'sick',
+          startDate: data.start_date,
+          endDate: data.end_date,
+          days,
+          reason: data.rejection_reason
+        })
+
+        await sendEmail({
+          to: (data.profiles as any).email,
+          ...emailData
+        })
+      }
+    } catch (emailError) {
+      // Log email error but don't fail the rejection
+      console.error('Error sending rejection notification email:', emailError)
     }
 
     return NextResponse.json({ 

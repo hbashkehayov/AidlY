@@ -4,23 +4,29 @@ import { getUser } from '@/lib/auth/auth-utils'
 
 export async function POST(request: NextRequest) {
   try {
-    // Verify authentication
-    const user = await getUser()
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+    // Check for service role key (for Edge Functions) or user authentication
+    const authHeader = request.headers.get('authorization')
+    const isServiceRole = authHeader?.includes(process.env.SUPABASE_SERVICE_ROLE_KEY || '')
+    
+    if (!isServiceRole) {
+      // Verify user authentication for regular requests
+      const user = await getUser()
+      if (!user) {
+        return NextResponse.json(
+          { error: 'Unauthorized' },
+          { status: 401 }
+        )
+      }
     }
 
     const body = await request.json()
-    const { type, to, data } = body
+    const { template, to, data } = body
 
     let emailContent
     
-    switch (type) {
+    switch (template) {
       case 'welcome':
-        emailContent = emailTemplates.welcome(data.name, data.email as any)
+        emailContent = emailTemplates.welcome(data.name, data.email)
         break
       case 'passwordReset':
         emailContent = emailTemplates.passwordReset(data.resetLink)
@@ -30,6 +36,21 @@ export async function POST(request: NextRequest) {
         break
       case 'monthlyReport':
         emailContent = emailTemplates.monthlyReport(data.name, data.reportUrl)
+        break
+      case 'upcomingLeaveReminder':
+        emailContent = emailTemplates.upcomingLeaveReminder(data)
+        break
+      case 'leaveEndingReminder':
+        emailContent = emailTemplates.leaveEndingReminder(data)
+        break
+      case 'leaveExpiringReminder':
+        emailContent = emailTemplates.leaveExpiringReminder(data)
+        break
+      case 'sickNoteUploaded':
+        emailContent = emailTemplates.sickNoteUploaded(data)
+        break
+      case 'dailyAbsenceReport':
+        emailContent = emailTemplates.dailyAbsenceReport(data)
         break
       default:
         // Custom email

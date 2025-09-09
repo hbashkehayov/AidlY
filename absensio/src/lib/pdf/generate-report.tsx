@@ -1,32 +1,52 @@
 import React from 'react'
 import { Document, Page, Text, View, StyleSheet, PDFDownloadLink, Font, Image } from '@react-pdf/renderer'
+import { formatBulgarianDate } from '@/lib/utils/working-days'
 
-// Register fonts if needed
-// Font.register({
-//   family: 'Roboto',
-//   src: 'path/to/font.ttf'
-// })
+// Register fonts for Bulgarian text support
+Font.register({
+  family: 'DejaVu Sans',
+  fonts: [
+    {
+      src: 'https://fonts.cdnfonts.com/s/32508/DejaVuSans.woff',
+    },
+    {
+      src: 'https://fonts.cdnfonts.com/s/32508/DejaVuSans-Bold.woff',
+      fontWeight: 'bold',
+    },
+  ],
+});
 
 const styles = StyleSheet.create({
   page: {
     flexDirection: 'column',
     backgroundColor: '#ffffff',
     padding: 40,
+    fontFamily: 'DejaVu Sans',
   },
   header: {
     marginBottom: 20,
-    borderBottom: '2px solid #0070f3',
+    borderBottom: '2px solid #366092',
     paddingBottom: 10,
+    alignItems: 'center',
+  },
+  logo: {
+    width: 60,
+    height: 60,
+    marginBottom: 10,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#333333',
+    textAlign: 'center',
+    fontFamily: 'DejaVu Sans',
   },
   subtitle: {
     fontSize: 14,
     color: '#666666',
     marginTop: 5,
+    textAlign: 'center',
+    fontFamily: 'DejaVu Sans',
   },
   section: {
     margin: 10,
@@ -36,7 +56,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: '#0070f3',
+    color: '#366092',
+    fontFamily: 'DejaVu Sans',
   },
   table: {
     display: 'flex',
@@ -60,12 +81,14 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 5,
     fontSize: 10,
+    fontFamily: 'DejaVu Sans',
   },
   tableHeaderCell: {
     flex: 1,
     padding: 5,
     fontSize: 10,
     fontWeight: 'bold',
+    fontFamily: 'DejaVu Sans',
   },
   footer: {
     position: 'absolute',
@@ -123,98 +146,107 @@ interface ReportData {
   }
 }
 
-export const AttendanceReport: React.FC<{ data: ReportData }> = ({ data }) => (
-  <Document>
-    <Page size="A4" style={styles.page}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Attendance Report</Text>
-        <Text style={styles.subtitle}>Generated on {new Date().toLocaleDateString()}</Text>
-      </View>
+export const AttendanceReport: React.FC<{ data: ReportData }> = ({ data }) => {
+  const statusMapping: Record<string, string> = {
+    'present': 'Присъстващ',
+    'absent': 'Отсъстващ',
+    'late': 'Закъснение',
+    'leave': 'В отпуск'
+  };
 
-      {/* Employee Information */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Employee Information</Text>
-        <View style={{ marginBottom: 5 }}>
-          <Text style={{ fontSize: 12 }}>Name: {data.employeeName}</Text>
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>Справка за посещаемост</Text>
+          <Text style={styles.subtitle}>Генерирано на {formatBulgarianDate(new Date())}</Text>
         </View>
-        <View style={{ marginBottom: 5 }}>
-          <Text style={{ fontSize: 12 }}>ID: {data.employeeId}</Text>
-        </View>
-        <View style={{ marginBottom: 5 }}>
-          <Text style={{ fontSize: 12 }}>Department: {data.department}</Text>
-        </View>
-        <View style={{ marginBottom: 5 }}>
-          <Text style={{ fontSize: 12 }}>Period: {data.period}</Text>
-        </View>
-      </View>
 
-      {/* Summary */}
-      <View style={[styles.section, styles.summary]}>
-        <Text style={styles.sectionTitle}>Summary</Text>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Total Days:</Text>
-          <Text style={styles.summaryValue}>{data.summary.totalDays}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Present Days:</Text>
-          <Text style={styles.summaryValue}>{data.summary.presentDays}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Absent Days:</Text>
-          <Text style={styles.summaryValue}>{data.summary.absentDays}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Late Days:</Text>
-          <Text style={styles.summaryValue}>{data.summary.lateDays}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Leave Days:</Text>
-          <Text style={styles.summaryValue}>{data.summary.leaveDays}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Total Hours:</Text>
-          <Text style={styles.summaryValue}>{data.summary.totalHours}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Average Hours/Day:</Text>
-          <Text style={styles.summaryValue}>{data.summary.averageHours}</Text>
-        </View>
-      </View>
-
-      {/* Attendance Details */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Attendance Details</Text>
-        <View style={styles.table}>
-          {/* Table Header */}
-          <View style={[styles.tableRow, styles.tableHeader]}>
-            <Text style={styles.tableHeaderCell}>Date</Text>
-            <Text style={styles.tableHeaderCell}>Check In</Text>
-            <Text style={styles.tableHeaderCell}>Check Out</Text>
-            <Text style={styles.tableHeaderCell}>Status</Text>
-            <Text style={styles.tableHeaderCell}>Hours</Text>
+        {/* Employee Information */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Информация за служител</Text>
+          <View style={{ marginBottom: 5 }}>
+            <Text style={{ fontSize: 12, fontFamily: 'DejaVu Sans' }}>Име: {data.employeeName}</Text>
           </View>
-          
-          {/* Table Rows */}
-          {data.attendanceData.map((item, index) => (
-            <View key={index} style={styles.tableRow}>
-              <Text style={styles.tableCell}>{item.date}</Text>
-              <Text style={styles.tableCell}>{item.checkIn}</Text>
-              <Text style={styles.tableCell}>{item.checkOut}</Text>
-              <Text style={styles.tableCell}>{item.status}</Text>
-              <Text style={styles.tableCell}>{item.hours}</Text>
-            </View>
-          ))}
+          <View style={{ marginBottom: 5 }}>
+            <Text style={{ fontSize: 12, fontFamily: 'DejaVu Sans' }}>Идентификатор: {data.employeeId}</Text>
+          </View>
+          <View style={{ marginBottom: 5 }}>
+            <Text style={{ fontSize: 12, fontFamily: 'DejaVu Sans' }}>Отдел: {data.department}</Text>
+          </View>
+          <View style={{ marginBottom: 5 }}>
+            <Text style={{ fontSize: 12, fontFamily: 'DejaVu Sans' }}>Период: {data.period}</Text>
+          </View>
         </View>
-      </View>
 
-      {/* Footer */}
-      <Text style={styles.footer}>
-        © {new Date().getFullYear()} Absensio - Attendance Management System
-      </Text>
-    </Page>
-  </Document>
-)
+        {/* Summary */}
+        <View style={[styles.section, styles.summary]}>
+          <Text style={styles.sectionTitle}>Обобщение</Text>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Общо дни:</Text>
+            <Text style={styles.summaryValue}>{data.summary.totalDays}</Text>
+          </View>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Присъстващи дни:</Text>
+            <Text style={styles.summaryValue}>{data.summary.presentDays}</Text>
+          </View>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Отсъстващи дни:</Text>
+            <Text style={styles.summaryValue}>{data.summary.absentDays}</Text>
+          </View>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Дни със закъснение:</Text>
+            <Text style={styles.summaryValue}>{data.summary.lateDays}</Text>
+          </View>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Дни в отпуск:</Text>
+            <Text style={styles.summaryValue}>{data.summary.leaveDays}</Text>
+          </View>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Общо часове:</Text>
+            <Text style={styles.summaryValue}>{data.summary.totalHours}</Text>
+          </View>
+          <View style={styles.summaryItem}>
+            <Text style={[styles.summaryLabel, { fontFamily: 'DejaVu Sans' }]}>Средно часове/ден:</Text>
+            <Text style={styles.summaryValue}>{data.summary.averageHours}</Text>
+          </View>
+        </View>
+
+        {/* Attendance Details */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Детайли за посещаемост</Text>
+          <View style={styles.table}>
+            {/* Table Header */}
+            <View style={[styles.tableRow, styles.tableHeader]}>
+              <Text style={styles.tableHeaderCell}>Дата</Text>
+              <Text style={styles.tableHeaderCell}>Влизане</Text>
+              <Text style={styles.tableHeaderCell}>Излизане</Text>
+              <Text style={styles.tableHeaderCell}>Статус</Text>
+              <Text style={styles.tableHeaderCell}>Часове</Text>
+            </View>
+            
+            {/* Table Rows */}
+            {data.attendanceData.map((item, index) => (
+              <View key={index} style={styles.tableRow}>
+                <Text style={styles.tableCell}>{item.date}</Text>
+                <Text style={styles.tableCell}>{item.checkIn}</Text>
+                <Text style={styles.tableCell}>{item.checkOut}</Text>
+                <Text style={styles.tableCell}>{statusMapping[item.status] || item.status}</Text>
+                <Text style={styles.tableCell}>{item.hours}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Footer */}
+        <Text style={[styles.footer, { fontFamily: 'DejaVu Sans' }]}>
+          © {new Date().getFullYear()} Absensio - Система за управление на отсъствията
+        </Text>
+      </Page>
+    </Document>
+  );
+};
 
 // Component to trigger PDF download
 export const DownloadPDFButton: React.FC<{ 
@@ -224,8 +256,8 @@ export const DownloadPDFButton: React.FC<{
   className?: string 
 }> = ({ 
   data, 
-  fileName = 'attendance-report.pdf',
-  buttonText = 'Download PDF',
+  fileName = 'spravka-poseshchaemost.pdf',
+  buttonText = 'Изтегли PDF',
   className = ''
 }) => (
   <PDFDownloadLink 
@@ -234,7 +266,7 @@ export const DownloadPDFButton: React.FC<{
     className={className}
   >
     {({ blob, url, loading, error }) => 
-      loading ? 'Generating PDF...' : buttonText
+      loading ? 'Генериране на PDF...' : buttonText
     }
   </PDFDownloadLink>
 )

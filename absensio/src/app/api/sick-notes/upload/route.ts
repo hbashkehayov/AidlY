@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server-typed'
 import { getUser } from '@/lib/auth/auth-utils'
+import { sendEmail, emailTemplates } from '@/lib/email/resend'
 
 export async function POST(request: NextRequest) {
   try {
@@ -130,14 +131,14 @@ export async function POST(request: NextRequest) {
       const fileUrl = urlData.publicUrl
 
       // Check for overlapping sick notes
-      const { data: overlapping } = await supabase
+      const { data: overlappingSickNotes } = await supabase
         .from('sick_notes')
         .select('id')
         .eq('user_id', targetUserId)
         .lte('start_date', endDate)
         .gte('end_date', startDate)
 
-      if (overlapping && overlapping.length > 0) {
+      if (overlappingSickNotes && overlappingSickNotes.length > 0) {
         // Clean up uploaded file
         await supabase.storage.from('sick-notes').remove([fileName])
         
@@ -147,14 +148,36 @@ export async function POST(request: NextRequest) {
         )
       }
 
+      // Check for overlapping approved sick leave requests
+      const { data: overlappingLeaves } = await supabase
+        .from('leave_requests')
+        .select('id')
+        .eq('user_id', targetUserId)
+        .eq('type', 'sick')
+        .eq('status', 'approved')
+        .lte('start_date', endDate)
+        .gte('end_date', startDate)
+
+      if (overlappingLeaves && overlappingLeaves.length > 0) {
+        // Clean up uploaded file
+        await supabase.storage.from('sick-notes').remove([fileName])
+        
+        return NextResponse.json(
+          { error: 'Overlapping sick leave request already exists for this period.' },
+          { status: 400 }
+        )
+      }
+
       // Create sick note record
+      console.log('Creating sick note record for user:', targetUserId)
       const { data: sickNote, error: dbError } = await supabase
         .from('sick_notes')
         .insert({
           user_id: targetUserId,
           file_url: fileUrl,
           start_date: startDate,
-          end_date: endDate
+          end_date: endDate,
+          metadata: {} // Explicitly set empty metadata to ensure not archived
         })
         .select(`
           *,
@@ -170,6 +193,66 @@ export async function POST(request: NextRequest) {
           { error: 'Failed to create sick note record: ' + dbError.message },
           { status: 500 }
         )
+      }
+
+      console.log('Sick note created successfully:', {
+        id: sickNote.id,
+        metadata: sickNote.metadata,
+        archived: sickNote.metadata?.archived
+      })
+
+      // Automatically create an approved sick leave request
+      try {
+        const { error: leaveError } = await supabase
+          .from('leave_requests')
+          .insert({
+            user_id: targetUserId,
+            type: 'sick',
+            start_date: startDate,
+            end_date: endDate,
+            status: 'approved',
+            approver_id: user.id, // Person who uploaded the sick note is the approver
+            approved_at: new Date().toISOString(),
+            note: `Sick note uploaded by ${user.email}. Reference: ${fileName}`
+          })
+          .select()
+          .single()
+
+        if (leaveError) {
+          console.error('Error creating leave request for sick note:', leaveError)
+          // Don't fail the entire operation, but log the error
+        }
+      } catch (leaveRequestError) {
+        console.error('Error creating leave request:', leaveRequestError)
+        // Don't fail the entire operation
+      }
+
+      // Send notification to accountants
+      try {
+        const { data: accountants } = await supabase
+          .from('profiles')
+          .select('email, full_name')
+          .eq('role', 'accountant')
+
+        if (accountants && accountants.length > 0) {
+          for (const accountant of accountants) {
+            const emailData = emailTemplates.sickNoteUploaded({
+              accountantName: (accountant as any).full_name || 'Accountant',
+              employeeName: (sickNote.profiles as any)?.full_name || (sickNote.profiles as any)?.email || 'Employee',
+              startDate: sickNote.start_date,
+              endDate: sickNote.end_date,
+              fileUrl: sickNote.file_url
+            })
+
+            await sendEmail({
+              to: (accountant as any).email,
+              ...emailData
+            })
+          }
+        }
+      } catch (emailError) {
+        // Log email error but don't fail the upload
+        console.error('Error sending sick note notification emails:', emailError)
       }
 
       return NextResponse.json({ 

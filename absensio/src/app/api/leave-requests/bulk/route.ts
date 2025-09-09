@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server-typed'
 import { getUser } from '@/lib/auth/auth-utils'
+import { calculateWorkingDays } from '@/lib/utils/working-days'
 
 export async function POST(request: NextRequest) {
   try {
@@ -121,7 +122,7 @@ export async function POST(request: NextRequest) {
           if (leaveRequest.type === 'paid') {
             const startDate = new Date(leaveRequest.start_date)
             const endDate = new Date(leaveRequest.end_date)
-            const requestedDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
+            const requestedDays = calculateWorkingDays(startDate, endDate)
             
             const profile = leaveRequest.profiles
             const availableDays = profile.annual_leave_days as any - profile.used_leave_days as any
