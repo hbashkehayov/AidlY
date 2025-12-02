@@ -1,0 +1,1256 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.75 0.15 15);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  /* Pastel chart colors */
+  --chart-1: oklch(0.85 0.12 220);
+  --chart-2: oklch(0.88 0.1 160);
+  --chart-3: oklch(0.85 0.12 280);
+  --chart-4: oklch(0.9 0.1 90);
+  --chart-5: oklch(0.88 0.12 350);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.75 0.15 15);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  /* Pastel chart colors for dark mode */
+  --chart-1: oklch(0.75 0.1 220);
+  --chart-2: oklch(0.78 0.08 160);
+  --chart-3: oklch(0.75 0.1 280);
+  --chart-4: oklch(0.8 0.08 90);
+  --chart-5: oklch(0.78 0.1 350);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Font Size Scaling */
+  html[data-font-size="small"] {
+    font-size: 14px;
+  }
+
+  html[data-font-size="medium"],
+  html:not([data-font-size]) {
+    font-size: 16px;
+  }
+
+  html[data-font-size="large"] {
+    font-size: 18px;
+  }
+}
+
+/* Email content styling */
+.email-content {
+  @apply text-gray-700;
+}
+
+.email-content img {
+  @apply max-w-full h-auto;
+  display: inline-block;
+  /* Allow images to load from data URIs and external sources */
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.email-content p {
+  @apply my-2;
+}
+
+.email-content a {
+  @apply text-blue-600 hover:underline;
+}
+
+.email-content table {
+  @apply border-collapse w-full my-2;
+}
+
+.email-content table td,
+.email-content table th {
+  @apply border border-gray-300 px-2 py-1;
+}
+
+.email-content blockquote {
+  @apply border-l-4 border-gray-300 pl-4 italic my-2;
+}
+
+.email-content pre {
+  @apply bg-gray-100 p-3 rounded my-2 overflow-x-auto;
+}
+
+.email-content code {
+  @apply bg-gray-100 px-1 py-0.5 rounded text-sm;
+}
+
+.email-content ul,
+.email-content ol {
+  @apply ml-6 my-2;
+}
+
+.email-content li {
+  @apply my-1;
+}
+
+.email-content h1,
+.email-content h2,
+.email-content h3,
+.email-content h4,
+.email-content h5,
+.email-content h6 {
+  @apply font-semibold mt-4 mb-2;
+}
+
+.email-content h1 {
+  @apply text-2xl;
+}
+
+.email-content h2 {
+  @apply text-xl;
+}
+
+.email-content h3 {
+  @apply text-lg;
+}
+
+/* Handle email signatures */
+.email-content .gmail_signature,
+.email-content .signature {
+  @apply text-gray-500 text-sm mt-4 pt-2 border-t border-gray-200;
+}
+
+/* Quote handling for email threads */
+.email-content .gmail_quote {
+  @apply border-l-4 border-gray-300 pl-4 text-gray-600 my-2;
+}
+
+/* Tiptap Editor Styles */
+.tiptap ul,
+.tiptap ol {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.tiptap ul {
+  list-style-type: disc;
+}
+
+.tiptap ul ul {
+  list-style-type: circle;
+}
+
+.tiptap ol {
+  list-style-type: decimal;
+}
+
+.tiptap li {
+  margin: 0.25rem 0;
+}
+
+.tiptap li p {
+  margin: 0;
+}
+
+.tiptap blockquote {
+  border-left: 4px solid rgb(209, 213, 219);
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  color: rgb(55, 65, 81);
+}
+
+.dark .tiptap blockquote {
+  border-left-color: rgb(75, 85, 99);
+  color: rgb(209, 213, 219);
+}
+
+/* Ensure prose styles work with Tiptap */
+.prose .tiptap ul,
+.prose .tiptap ol {
+  list-style-position: outside;
+}
+
+.prose .tiptap blockquote {
+  font-weight: normal;
+  quotes: none;
+}
+
+/* ===== Glassmorphism Styles ===== */
+
+/* Glass mode - applied when wallpaper is set */
+html[data-glass-mode="true"] {
+  /* Override background to be transparent so wallpaper shows through */
+  --background: rgba(255, 255, 255, 0.7);
+  --card: rgba(255, 255, 255, 0.65);
+  --popover: rgba(255, 255, 255, 0.85);
+  --sidebar: rgba(255, 255, 255, 0.7);
+  --muted: rgba(255, 255, 255, 0.5);
+  --accent: rgba(255, 255, 255, 0.6);
+  --secondary: rgba(255, 255, 255, 0.5);
+}
+
+/* Glass card component */
+.glass-card {
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Glass sidebar and header */
+html[data-glass-mode="true"] aside {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+}
+
+html[data-glass-mode="true"] header {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+html[data-glass-mode="true"] nav:not(aside nav) {
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Nav inside sidebar should be transparent */
+html[data-glass-mode="true"] aside nav {
+  background: transparent !important;
+}
+
+/* Glass cards in glass mode */
+html[data-glass-mode="true"] [class*="card"],
+html[data-glass-mode="true"] .card {
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* Glass buttons */
+html[data-glass-mode="true"] button:not([class*="ghost"]):not([class*="link"]) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Glass inputs */
+html[data-glass-mode="true"] input,
+html[data-glass-mode="true"] textarea,
+html[data-glass-mode="true"] select {
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Glass dropdowns and popovers */
+html[data-glass-mode="true"] [role="menu"],
+html[data-glass-mode="true"] [role="listbox"],
+html[data-glass-mode="true"] [data-radix-popper-content-wrapper] > div {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Glass tables */
+html[data-glass-mode="true"] table {
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-glass-mode="true"] thead {
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+html[data-glass-mode="true"] tbody tr {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+
+html[data-glass-mode="true"] tbody tr:hover {
+  background: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Glass dialogs/modals */
+html[data-glass-mode="true"] [role="dialog"] {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* Glass badges - exclude sidebar navigation badges */
+html[data-glass-mode="true"] [class*="badge"]:not(aside [class*="badge"]) {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Sidebar badges keep original styling - preserve background colors */
+html[data-glass-mode="true"] aside [class*="badge"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Default badge in sidebar (not active) */
+html[data-glass-mode="true"] aside a:not(.bg-primary) [class*="badge"] {
+  background-color: oklch(0.205 0 0) !important;
+  color: oklch(0.985 0 0) !important;
+}
+
+/* Secondary badge in sidebar (active state) */
+html[data-glass-mode="true"] aside a.bg-primary [class*="badge"] {
+  background-color: oklch(0.97 0 0) !important;
+  color: oklch(0.205 0 0) !important;
+}
+
+/* Glass scroll areas */
+html[data-glass-mode="true"] [data-radix-scroll-area-viewport] {
+  background: transparent !important;
+}
+
+/* Main content area transparency */
+html[data-glass-mode="true"] main,
+html[data-glass-mode="true"] .main-content {
+  background: transparent !important;
+}
+
+/* Body and html background for wallpaper visibility */
+html[data-glass-mode="true"],
+html[data-glass-mode="true"] body {
+  background: transparent !important;
+}
+
+/* Ensure all container divs are transparent in glass mode */
+html[data-glass-mode="true"] #__next,
+html[data-glass-mode="true"] > body > div:first-child {
+  background: transparent !important;
+}
+
+/* Root container transparency */
+html[data-glass-mode="true"] .h-screen,
+html[data-glass-mode="true"] .min-h-screen {
+  background: transparent !important;
+}
+
+/* ===== Ticket Detail Page Glassmorphism ===== */
+
+/* Main wrapper - make transparent */
+html[data-glass-mode="true"] .bg-gray-50 {
+  background: transparent !important;
+}
+
+/* Ticket page panels with glassmorphism */
+html[data-glass-mode="true"] .bg-white {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* Sticky headers in ticket page */
+html[data-glass-mode="true"] .sticky.bg-white,
+html[data-glass-mode="true"] .sticky .bg-white {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Border panels - client sidebar, conversation panel */
+html[data-glass-mode="true"] .border-r.bg-white,
+html[data-glass-mode="true"] .border-l.bg-white {
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* Gray backgrounds commonly used in ticket pages */
+html[data-glass-mode="true"] .bg-gray-100 {
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Hover states */
+html[data-glass-mode="true"] .hover\:bg-gray-50:hover {
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+html[data-glass-mode="true"] .hover\:bg-gray-100:hover {
+  background: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ===== Font Color Mode Styles ===== */
+
+/* Light text mode - for dark wallpapers */
+html[data-font-color="light"] {
+  --foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted-foreground: oklch(0.8 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+}
+
+/* Light text + glass mode - dark backgrounds */
+html[data-glass-mode="true"][data-font-color="light"] {
+  --background: rgba(0, 0, 0, 0.5);
+  --card: rgba(0, 0, 0, 0.35);
+  --popover: rgba(0, 0, 0, 0.7);
+  --sidebar: rgba(0, 0, 0, 0.5);
+  --muted: rgba(0, 0, 0, 0.3);
+  --accent: rgba(0, 0, 0, 0.4);
+  --secondary: rgba(0, 0, 0, 0.3);
+  --border: rgba(255, 255, 255, 0.2);
+  --input: rgba(255, 255, 255, 0.15);
+}
+
+/* Light mode text overrides */
+html[data-font-color="light"] body {
+  color: #f5f5f5;
+}
+
+html[data-font-color="light"] .text-gray-900,
+html[data-font-color="light"] .text-gray-800,
+html[data-font-color="light"] .text-gray-700 {
+  color: #f5f5f5 !important;
+}
+
+html[data-font-color="light"] .text-gray-600,
+html[data-font-color="light"] .text-gray-500 {
+  color: #d4d4d4 !important;
+}
+
+html[data-font-color="light"] .text-gray-400 {
+  color: #a3a3a3 !important;
+}
+
+html[data-font-color="light"] h1,
+html[data-font-color="light"] h2,
+html[data-font-color="light"] h3,
+html[data-font-color="light"] h4,
+html[data-font-color="light"] h5,
+html[data-font-color="light"] h6 {
+  color: #ffffff;
+}
+
+html[data-font-color="light"] p {
+  color: #e5e5e5;
+}
+
+html[data-font-color="light"] label {
+  color: #f5f5f5;
+}
+
+/* Light mode borders - make them more visible */
+html[data-font-color="light"] .border-gray-200,
+html[data-font-color="light"] .border-gray-300 {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Glass mode + light text adjustments */
+html[data-glass-mode="true"][data-font-color="light"] .bg-white,
+html[data-glass-mode="true"][data-font-color="light"] header {
+  background: rgba(0, 0, 0, 0.4) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Sidebar specifically for light text mode - needs higher specificity */
+html[data-glass-mode="true"][data-font-color="light"] aside,
+html[data-glass-mode="true"][data-font-color="light"] aside.bg-background,
+html[data-glass-mode="true"][data-font-color="light"] aside[class*="bg-"] {
+  background: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Force override Tailwind bg-background in light mode */
+html[data-glass-mode="true"][data-font-color="light"] .bg-background {
+  background: rgba(0, 0, 0, 0.5) !important;
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Header specifically for light text mode */
+html[data-glass-mode="true"][data-font-color="light"] header,
+html[data-glass-mode="true"][data-font-color="light"] header.bg-background,
+html[data-glass-mode="true"][data-font-color="light"] header[class*="bg-"] {
+  background: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-glass-mode="true"][data-font-color="light"] [class*="card"] {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html[data-glass-mode="true"][data-font-color="light"] input,
+html[data-glass-mode="true"][data-font-color="light"] textarea,
+html[data-glass-mode="true"][data-font-color="light"] select {
+  background: rgba(0, 0, 0, 0.3) !important;
+  color: #f5f5f5 !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+html[data-glass-mode="true"][data-font-color="light"] input::placeholder,
+html[data-glass-mode="true"][data-font-color="light"] textarea::placeholder {
+  color: #a3a3a3 !important;
+}
+
+/* Light mode table styling */
+html[data-glass-mode="true"][data-font-color="light"] table {
+  background: rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-glass-mode="true"][data-font-color="light"] thead {
+  background: rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-glass-mode="true"][data-font-color="light"] tbody tr {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+html[data-glass-mode="true"][data-font-color="light"] tbody tr:hover {
+  background: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Light mode dialogs */
+html[data-glass-mode="true"][data-font-color="light"] [role="dialog"] {
+  background: rgba(0, 0, 0, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Light mode dropdowns */
+html[data-glass-mode="true"][data-font-color="light"] [role="menu"],
+html[data-glass-mode="true"][data-font-color="light"] [role="listbox"],
+html[data-glass-mode="true"][data-font-color="light"] [data-radix-popper-content-wrapper] > div {
+  background: rgba(0, 0, 0, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Sidebar badges - keep readable in light mode */
+html[data-font-color="light"] aside a:not(.bg-primary) [class*="badge"] {
+  background-color: oklch(0.985 0 0) !important;
+  color: oklch(0.205 0 0) !important;
+}
+
+html[data-font-color="light"] aside a.bg-primary [class*="badge"] {
+  background-color: oklch(0.269 0 0) !important;
+  color: oklch(0.985 0 0) !important;
+}
+
+/* ===== Adaptive Pastel Color System ===== */
+
+/*
+ * Light Text Mode (Dark Backgrounds) - LIGHTER pastels for visibility
+ * Dark Text Mode (Light Backgrounds) - DARKER pastels for contrast
+ */
+
+/* === LIGHT TEXT MODE - Lighter/Brighter Pastels === */
+
+/* Priority: Emerald/Green - Light pastel */
+html[data-font-color="light"] .bg-emerald-50\/80,
+html[data-font-color="light"] .bg-emerald-50 {
+  background-color: rgba(167, 243, 208, 0.35) !important;
+}
+html[data-font-color="light"] .text-emerald-700 {
+  color: #a7f3d0 !important;
+}
+html[data-font-color="light"] .border-emerald-200\/60 {
+  border-color: rgba(167, 243, 208, 0.5) !important;
+}
+html[data-font-color="light"] .bg-emerald-400 {
+  background-color: #6ee7b7 !important;
+}
+
+/* Priority: Amber/Yellow - Light pastel */
+html[data-font-color="light"] .bg-amber-50\/80,
+html[data-font-color="light"] .bg-amber-50 {
+  background-color: rgba(253, 230, 138, 0.35) !important;
+}
+html[data-font-color="light"] .text-amber-700 {
+  color: #fde68a !important;
+}
+html[data-font-color="light"] .border-amber-200\/60 {
+  border-color: rgba(253, 230, 138, 0.5) !important;
+}
+html[data-font-color="light"] .bg-amber-400 {
+  background-color: #fcd34d !important;
+}
+
+/* Priority: Orange - Light pastel */
+html[data-font-color="light"] .bg-orange-50\/80,
+html[data-font-color="light"] .bg-orange-50 {
+  background-color: rgba(254, 215, 170, 0.35) !important;
+}
+html[data-font-color="light"] .text-orange-700 {
+  color: #fed7aa !important;
+}
+html[data-font-color="light"] .border-orange-200\/60 {
+  border-color: rgba(254, 215, 170, 0.5) !important;
+}
+html[data-font-color="light"] .bg-orange-400 {
+  background-color: #fdba74 !important;
+}
+
+/* Priority: Rose/Red - Light pastel */
+html[data-font-color="light"] .bg-rose-50\/80,
+html[data-font-color="light"] .bg-rose-50 {
+  background-color: rgba(254, 205, 211, 0.35) !important;
+}
+html[data-font-color="light"] .text-rose-700 {
+  color: #fecdd3 !important;
+}
+html[data-font-color="light"] .border-rose-200\/60 {
+  border-color: rgba(254, 205, 211, 0.5) !important;
+}
+html[data-font-color="light"] .bg-rose-400 {
+  background-color: #fda4af !important;
+}
+
+/* Status: Sky/Blue - Light pastel */
+html[data-font-color="light"] .bg-sky-50\/80,
+html[data-font-color="light"] .bg-sky-50 {
+  background-color: rgba(186, 230, 253, 0.35) !important;
+}
+html[data-font-color="light"] .text-sky-700 {
+  color: #bae6fd !important;
+}
+html[data-font-color="light"] .border-sky-200\/60 {
+  border-color: rgba(186, 230, 253, 0.5) !important;
+}
+html[data-font-color="light"] .bg-sky-400 {
+  background-color: #7dd3fc !important;
+}
+
+/* Status: Teal - Light pastel */
+html[data-font-color="light"] .bg-teal-50\/80,
+html[data-font-color="light"] .bg-teal-50 {
+  background-color: rgba(153, 246, 228, 0.35) !important;
+}
+html[data-font-color="light"] .text-teal-700 {
+  color: #99f6e4 !important;
+}
+html[data-font-color="light"] .border-teal-200\/60 {
+  border-color: rgba(153, 246, 228, 0.5) !important;
+}
+html[data-font-color="light"] .bg-teal-400 {
+  background-color: #5eead4 !important;
+}
+
+/* Status: Slate/Gray - Light pastel */
+html[data-font-color="light"] .bg-slate-50\/80,
+html[data-font-color="light"] .bg-slate-50 {
+  background-color: rgba(226, 232, 240, 0.35) !important;
+}
+html[data-font-color="light"] .text-slate-600 {
+  color: #e2e8f0 !important;
+}
+html[data-font-color="light"] .border-slate-200\/60 {
+  border-color: rgba(226, 232, 240, 0.5) !important;
+}
+html[data-font-color="light"] .bg-slate-400 {
+  background-color: #cbd5e1 !important;
+}
+
+/* Status: Violet - Light pastel */
+html[data-font-color="light"] .bg-violet-50\/80,
+html[data-font-color="light"] .bg-violet-50 {
+  background-color: rgba(221, 214, 254, 0.35) !important;
+}
+html[data-font-color="light"] .text-violet-700 {
+  color: #ddd6fe !important;
+}
+html[data-font-color="light"] .border-violet-200\/60 {
+  border-color: rgba(221, 214, 254, 0.5) !important;
+}
+html[data-font-color="light"] .bg-violet-400 {
+  background-color: #c4b5fd !important;
+}
+
+/* Status: Pink - Light pastel */
+html[data-font-color="light"] .bg-pink-50\/80,
+html[data-font-color="light"] .bg-pink-50 {
+  background-color: rgba(252, 231, 243, 0.35) !important;
+}
+html[data-font-color="light"] .text-pink-700 {
+  color: #fce7f3 !important;
+}
+html[data-font-color="light"] .border-pink-200\/60 {
+  border-color: rgba(252, 231, 243, 0.5) !important;
+}
+html[data-font-color="light"] .bg-pink-400 {
+  background-color: #f9a8d4 !important;
+}
+
+/* Status: Indigo - Light pastel */
+html[data-font-color="light"] .bg-indigo-50\/80,
+html[data-font-color="light"] .bg-indigo-50 {
+  background-color: rgba(199, 210, 254, 0.35) !important;
+}
+html[data-font-color="light"] .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+html[data-font-color="light"] .border-indigo-200\/60 {
+  border-color: rgba(199, 210, 254, 0.5) !important;
+}
+html[data-font-color="light"] .bg-indigo-400 {
+  background-color: #a5b4fc !important;
+}
+
+/* Blue - Light pastel */
+html[data-font-color="light"] .bg-blue-600 {
+  background-color: #93c5fd !important;
+}
+html[data-font-color="light"] .hover\:bg-blue-700:hover {
+  background-color: #bfdbfe !important;
+}
+html[data-font-color="light"] .text-blue-600 {
+  color: #bfdbfe !important;
+}
+
+/* Red - Light pastel */
+html[data-font-color="light"] .bg-red-50 {
+  background-color: rgba(254, 226, 226, 0.35) !important;
+}
+html[data-font-color="light"] .text-red-800,
+html[data-font-color="light"] .text-red-700,
+html[data-font-color="light"] .text-red-600 {
+  color: #fecaca !important;
+}
+html[data-font-color="light"] .border-red-200 {
+  border-color: rgba(254, 202, 202, 0.5) !important;
+}
+
+/* Green - Light pastel */
+html[data-font-color="light"] .bg-green-50 {
+  background-color: rgba(220, 252, 231, 0.35) !important;
+}
+html[data-font-color="light"] .text-green-800,
+html[data-font-color="light"] .text-green-700,
+html[data-font-color="light"] .text-green-600 {
+  color: #bbf7d0 !important;
+}
+
+/* Yellow - Light pastel */
+html[data-font-color="light"] .bg-yellow-50 {
+  background-color: rgba(254, 249, 195, 0.35) !important;
+}
+html[data-font-color="light"] .text-yellow-800,
+html[data-font-color="light"] .text-yellow-700 {
+  color: #fef08a !important;
+}
+
+/* === DARK TEXT MODE - Darker/Muted Pastels === */
+
+/* Priority: Emerald/Green - Dark pastel */
+html[data-font-color="dark"] .bg-emerald-50\/80,
+html[data-font-color="dark"] .bg-emerald-50 {
+  background-color: rgba(6, 95, 70, 0.15) !important;
+}
+html[data-font-color="dark"] .text-emerald-700 {
+  color: #047857 !important;
+}
+html[data-font-color="dark"] .border-emerald-200\/60 {
+  border-color: rgba(6, 95, 70, 0.3) !important;
+}
+html[data-font-color="dark"] .bg-emerald-400 {
+  background-color: #059669 !important;
+}
+
+/* Priority: Amber/Yellow - Dark pastel */
+html[data-font-color="dark"] .bg-amber-50\/80,
+html[data-font-color="dark"] .bg-amber-50 {
+  background-color: rgba(180, 83, 9, 0.12) !important;
+}
+html[data-font-color="dark"] .text-amber-700 {
+  color: #b45309 !important;
+}
+html[data-font-color="dark"] .border-amber-200\/60 {
+  border-color: rgba(180, 83, 9, 0.25) !important;
+}
+html[data-font-color="dark"] .bg-amber-400 {
+  background-color: #d97706 !important;
+}
+
+/* Priority: Orange - Dark pastel */
+html[data-font-color="dark"] .bg-orange-50\/80,
+html[data-font-color="dark"] .bg-orange-50 {
+  background-color: rgba(194, 65, 12, 0.12) !important;
+}
+html[data-font-color="dark"] .text-orange-700 {
+  color: #c2410c !important;
+}
+html[data-font-color="dark"] .border-orange-200\/60 {
+  border-color: rgba(194, 65, 12, 0.25) !important;
+}
+html[data-font-color="dark"] .bg-orange-400 {
+  background-color: #ea580c !important;
+}
+
+/* Priority: Rose/Red - Dark pastel */
+html[data-font-color="dark"] .bg-rose-50\/80,
+html[data-font-color="dark"] .bg-rose-50 {
+  background-color: rgba(190, 18, 60, 0.1) !important;
+}
+html[data-font-color="dark"] .text-rose-700 {
+  color: #be123c !important;
+}
+html[data-font-color="dark"] .border-rose-200\/60 {
+  border-color: rgba(190, 18, 60, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-rose-400 {
+  background-color: #e11d48 !important;
+}
+
+/* Status: Sky/Blue - Dark pastel */
+html[data-font-color="dark"] .bg-sky-50\/80,
+html[data-font-color="dark"] .bg-sky-50 {
+  background-color: rgba(3, 105, 161, 0.1) !important;
+}
+html[data-font-color="dark"] .text-sky-700 {
+  color: #0369a1 !important;
+}
+html[data-font-color="dark"] .border-sky-200\/60 {
+  border-color: rgba(3, 105, 161, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-sky-400 {
+  background-color: #0284c7 !important;
+}
+
+/* Status: Teal - Dark pastel */
+html[data-font-color="dark"] .bg-teal-50\/80,
+html[data-font-color="dark"] .bg-teal-50 {
+  background-color: rgba(15, 118, 110, 0.1) !important;
+}
+html[data-font-color="dark"] .text-teal-700 {
+  color: #0f766e !important;
+}
+html[data-font-color="dark"] .border-teal-200\/60 {
+  border-color: rgba(15, 118, 110, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-teal-400 {
+  background-color: #0d9488 !important;
+}
+
+/* Status: Slate/Gray - Dark pastel */
+html[data-font-color="dark"] .bg-slate-50\/80,
+html[data-font-color="dark"] .bg-slate-50 {
+  background-color: rgba(71, 85, 105, 0.1) !important;
+}
+html[data-font-color="dark"] .text-slate-600 {
+  color: #475569 !important;
+}
+html[data-font-color="dark"] .border-slate-200\/60 {
+  border-color: rgba(71, 85, 105, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-slate-400 {
+  background-color: #64748b !important;
+}
+
+/* Status: Violet - Dark pastel */
+html[data-font-color="dark"] .bg-violet-50\/80,
+html[data-font-color="dark"] .bg-violet-50 {
+  background-color: rgba(109, 40, 217, 0.1) !important;
+}
+html[data-font-color="dark"] .text-violet-700 {
+  color: #6d28d9 !important;
+}
+html[data-font-color="dark"] .border-violet-200\/60 {
+  border-color: rgba(109, 40, 217, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-violet-400 {
+  background-color: #7c3aed !important;
+}
+
+/* Status: Pink - Dark pastel */
+html[data-font-color="dark"] .bg-pink-50\/80,
+html[data-font-color="dark"] .bg-pink-50 {
+  background-color: rgba(190, 24, 93, 0.1) !important;
+}
+html[data-font-color="dark"] .text-pink-700 {
+  color: #be185d !important;
+}
+html[data-font-color="dark"] .border-pink-200\/60 {
+  border-color: rgba(190, 24, 93, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-pink-400 {
+  background-color: #db2777 !important;
+}
+
+/* Status: Indigo - Dark pastel */
+html[data-font-color="dark"] .bg-indigo-50\/80,
+html[data-font-color="dark"] .bg-indigo-50 {
+  background-color: rgba(67, 56, 202, 0.1) !important;
+}
+html[data-font-color="dark"] .text-indigo-700 {
+  color: #4338ca !important;
+}
+html[data-font-color="dark"] .border-indigo-200\/60 {
+  border-color: rgba(67, 56, 202, 0.2) !important;
+}
+html[data-font-color="dark"] .bg-indigo-400 {
+  background-color: #4f46e5 !important;
+}
+
+/* Blue - Dark pastel */
+html[data-font-color="dark"] .bg-blue-600 {
+  background-color: #2563eb !important;
+}
+html[data-font-color="dark"] .hover\:bg-blue-700:hover {
+  background-color: #1d4ed8 !important;
+}
+html[data-font-color="dark"] .text-blue-600 {
+  color: #2563eb !important;
+}
+
+/* Red - Dark pastel */
+html[data-font-color="dark"] .bg-red-50 {
+  background-color: rgba(185, 28, 28, 0.1) !important;
+}
+html[data-font-color="dark"] .text-red-800,
+html[data-font-color="dark"] .text-red-700,
+html[data-font-color="dark"] .text-red-600 {
+  color: #b91c1c !important;
+}
+html[data-font-color="dark"] .border-red-200 {
+  border-color: rgba(185, 28, 28, 0.2) !important;
+}
+
+/* Green - Dark pastel */
+html[data-font-color="dark"] .bg-green-50 {
+  background-color: rgba(21, 128, 61, 0.1) !important;
+}
+html[data-font-color="dark"] .text-green-800,
+html[data-font-color="dark"] .text-green-700,
+html[data-font-color="dark"] .text-green-600 {
+  color: #15803d !important;
+}
+
+/* Yellow - Dark pastel */
+html[data-font-color="dark"] .bg-yellow-50 {
+  background-color: rgba(161, 98, 7, 0.1) !important;
+}
+html[data-font-color="dark"] .text-yellow-800,
+html[data-font-color="dark"] .text-yellow-700 {
+  color: #a16207 !important;
+}
+
+/* =====================================================
+ * BADGE COMPONENT - Adaptive Pastel Colors
+ * Badge uses different classes: bg-*-100/70, text-*-800
+ * ===================================================== */
+
+/* === LIGHT TEXT MODE - Badge Lighter Pastels === */
+
+/* Green badges (low priority, resolved status) */
+html[data-font-color="light"] .bg-green-100\/70 {
+  background-color: rgba(187, 247, 208, 0.4) !important;
+}
+html[data-font-color="light"] .text-green-800 {
+  color: #86efac !important;
+}
+html[data-font-color="light"] .border-green-300\/50 {
+  border-color: rgba(134, 239, 172, 0.5) !important;
+}
+
+/* Yellow badges (medium priority) */
+html[data-font-color="light"] .bg-yellow-100\/70 {
+  background-color: rgba(254, 249, 195, 0.4) !important;
+}
+html[data-font-color="light"] .text-yellow-800 {
+  color: #fef08a !important;
+}
+html[data-font-color="light"] .border-yellow-300\/50 {
+  border-color: rgba(253, 224, 71, 0.5) !important;
+}
+
+/* Orange badges (high priority) */
+html[data-font-color="light"] .bg-orange-100\/70 {
+  background-color: rgba(255, 237, 213, 0.4) !important;
+}
+html[data-font-color="light"] .text-orange-800 {
+  color: #fed7aa !important;
+}
+html[data-font-color="light"] .border-orange-300\/50 {
+  border-color: rgba(253, 186, 116, 0.5) !important;
+}
+
+/* Red badges (urgent priority) */
+html[data-font-color="light"] .bg-red-100\/70 {
+  background-color: rgba(254, 226, 226, 0.4) !important;
+}
+html[data-font-color="light"] .text-red-800 {
+  color: #fecaca !important;
+}
+html[data-font-color="light"] .border-red-300\/50 {
+  border-color: rgba(252, 165, 165, 0.5) !important;
+}
+
+/* Blue badges (open status) */
+html[data-font-color="light"] .bg-blue-100\/70 {
+  background-color: rgba(219, 234, 254, 0.4) !important;
+}
+html[data-font-color="light"] .text-blue-800 {
+  color: #bfdbfe !important;
+}
+html[data-font-color="light"] .border-blue-300\/50 {
+  border-color: rgba(147, 197, 253, 0.5) !important;
+}
+
+/* Amber badges (pending status) */
+html[data-font-color="light"] .bg-amber-100\/70 {
+  background-color: rgba(254, 243, 199, 0.4) !important;
+}
+html[data-font-color="light"] .text-amber-800 {
+  color: #fde68a !important;
+}
+html[data-font-color="light"] .border-amber-300\/50 {
+  border-color: rgba(252, 211, 77, 0.5) !important;
+}
+
+/* Gray badges (closed status) */
+html[data-font-color="light"] .bg-gray-100\/70 {
+  background-color: rgba(243, 244, 246, 0.35) !important;
+}
+html[data-font-color="light"] .text-gray-800 {
+  color: #d1d5db !important;
+}
+html[data-font-color="light"] .border-gray-300\/50 {
+  border-color: rgba(156, 163, 175, 0.5) !important;
+}
+
+/* Purple badges (new status) */
+html[data-font-color="light"] .bg-purple-100\/70 {
+  background-color: rgba(243, 232, 255, 0.4) !important;
+}
+html[data-font-color="light"] .text-purple-800 {
+  color: #e9d5ff !important;
+}
+html[data-font-color="light"] .border-purple-300\/50 {
+  border-color: rgba(216, 180, 254, 0.5) !important;
+}
+
+/* Rose badges (cancelled status) */
+html[data-font-color="light"] .bg-rose-100\/70 {
+  background-color: rgba(255, 228, 230, 0.4) !important;
+}
+html[data-font-color="light"] .text-rose-800 {
+  color: #fecdd3 !important;
+}
+html[data-font-color="light"] .border-rose-300\/50 {
+  border-color: rgba(253, 164, 175, 0.5) !important;
+}
+
+/* === DARK TEXT MODE - Badge Darker Pastels === */
+
+/* Green badges (low priority, resolved status) */
+html[data-font-color="dark"] .bg-green-100\/70 {
+  background-color: rgba(22, 101, 52, 0.15) !important;
+}
+html[data-font-color="dark"] .text-green-800 {
+  color: #166534 !important;
+}
+html[data-font-color="dark"] .border-green-300\/50 {
+  border-color: rgba(22, 101, 52, 0.35) !important;
+}
+
+/* Yellow badges (medium priority) */
+html[data-font-color="dark"] .bg-yellow-100\/70 {
+  background-color: rgba(161, 98, 7, 0.12) !important;
+}
+html[data-font-color="dark"] .text-yellow-800 {
+  color: #854d0e !important;
+}
+html[data-font-color="dark"] .border-yellow-300\/50 {
+  border-color: rgba(161, 98, 7, 0.3) !important;
+}
+
+/* Orange badges (high priority) */
+html[data-font-color="dark"] .bg-orange-100\/70 {
+  background-color: rgba(154, 52, 18, 0.12) !important;
+}
+html[data-font-color="dark"] .text-orange-800 {
+  color: #9a3412 !important;
+}
+html[data-font-color="dark"] .border-orange-300\/50 {
+  border-color: rgba(154, 52, 18, 0.3) !important;
+}
+
+/* Red badges (urgent priority) */
+html[data-font-color="dark"] .bg-red-100\/70 {
+  background-color: rgba(153, 27, 27, 0.12) !important;
+}
+html[data-font-color="dark"] .text-red-800 {
+  color: #991b1b !important;
+}
+html[data-font-color="dark"] .border-red-300\/50 {
+  border-color: rgba(153, 27, 27, 0.3) !important;
+}
+
+/* Blue badges (open status) */
+html[data-font-color="dark"] .bg-blue-100\/70 {
+  background-color: rgba(30, 64, 175, 0.12) !important;
+}
+html[data-font-color="dark"] .text-blue-800 {
+  color: #1e40af !important;
+}
+html[data-font-color="dark"] .border-blue-300\/50 {
+  border-color: rgba(30, 64, 175, 0.3) !important;
+}
+
+/* Amber badges (pending status) */
+html[data-font-color="dark"] .bg-amber-100\/70 {
+  background-color: rgba(146, 64, 14, 0.12) !important;
+}
+html[data-font-color="dark"] .text-amber-800 {
+  color: #92400e !important;
+}
+html[data-font-color="dark"] .border-amber-300\/50 {
+  border-color: rgba(146, 64, 14, 0.3) !important;
+}
+
+/* Gray badges (closed status) */
+html[data-font-color="dark"] .bg-gray-100\/70 {
+  background-color: rgba(75, 85, 99, 0.12) !important;
+}
+html[data-font-color="dark"] .text-gray-800 {
+  color: #1f2937 !important;
+}
+html[data-font-color="dark"] .border-gray-300\/50 {
+  border-color: rgba(75, 85, 99, 0.3) !important;
+}
+
+/* Purple badges (new status) */
+html[data-font-color="dark"] .bg-purple-100\/70 {
+  background-color: rgba(107, 33, 168, 0.12) !important;
+}
+html[data-font-color="dark"] .text-purple-800 {
+  color: #6b21a8 !important;
+}
+html[data-font-color="dark"] .border-purple-300\/50 {
+  border-color: rgba(107, 33, 168, 0.3) !important;
+}
+
+/* Rose badges (cancelled status) */
+html[data-font-color="dark"] .bg-rose-100\/70 {
+  background-color: rgba(159, 18, 57, 0.12) !important;
+}
+html[data-font-color="dark"] .text-rose-800 {
+  color: #9f1239 !important;
+}
+html[data-font-color="dark"] .border-rose-300\/50 {
+  border-color: rgba(159, 18, 57, 0.3) !important;
+}

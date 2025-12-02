@@ -1,0 +1,42 @@
+# Environment files (contain credentials)
+.env
+.env.local
+.env.testing
+.env.production
+.env*.local
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+.next/
+.nuxt/
+dist/
+build/
+
+# Cache and logs
+*.log
+.cache/
+storage/logs/*
+!storage/logs/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PHP
+*.phar
+
+# Testing
+coverage/
+.phpunit.result.cache
+
+# Docker volumes (if any local data)
+docker-data/
